@@ -1,0 +1,5 @@
+interface:
+  display_name: "SDD Spoke"
+  short_description: "Recebe Spec-Deltas e executa as etapas do spec-kit com gate"
+policy:
+  allow_implicit_invocation: false

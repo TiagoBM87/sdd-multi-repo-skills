@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "notes": "Substitua todos os placeholders pelo vocabulário do seu domínio. Este arquivo é a fonte da verdade para gatilhos e para o mapa domínio->repositório; service-map.md é apenas a visão legível. Os valores abaixo são apenas a forma do esquema, não conhecimento de domínio.",
+  "trigger_rules": [
+    {
+      "id": "trigger-1",
+      "match": ["{{TERMO_1}}", "{{SINONIMO_1}}"],
+      "spoke_ids": ["{{SPOKE_1}}", "{{SPOKE_2}}"],
+      "why": "{{JUSTIFICATIVA_1}}"
+    },
+    {
+      "id": "trigger-2",
+      "match": ["{{TERMO_2}}", "{{SINONIMO_2}}"],
+      "spoke_ids": ["{{SPOKE_3}}"],
+      "why": "{{JUSTIFICATIVA_2}}"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "{{SPOKE_1}}",
+      "repo": "{{REPO_1}}",
+      "name": "{{CAPACIDADE_1}}",
+      "responsibilities": "{{RESPONSABILIDADES_1}}",
+      "triggers": ["trigger-1"]
+    },
+    {
+      "id": "{{SPOKE_2}}",
+      "repo": "{{REPO_2}}",
+      "name": "{{CAPACIDADE_2}}",
+      "responsibilities": "{{RESPONSABILIDADES_2}}",
+      "triggers": ["trigger-1"]
+    },
+    {
+      "id": "{{SPOKE_3}}",
+      "repo": "{{REPO_3}}",
+      "name": "{{CAPACIDADE_3}}",
+      "responsibilities": "{{RESPONSABILIDADES_3}}",
+      "triggers": ["trigger-2"]
+    }
+  ]
+}

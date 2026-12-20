@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "feature": "{{FEATURE}}",
+  "hub_repo": "{{HUB_REPO}}",
+  "generated_at": "{{DATA}}",
+  "notes": "Fonte da verdade das dependências de execução. 'depends_on' é explícito: nao deduza apenas do numero da wave. Placeholders descrevem apenas a forma do esquema, nao um dominio especifico.",
+  "spokes": [
+    {
+      "id": "{{SPOKE_1}}",
+      "repo": "{{REPO_1}}",
+      "wave": 1,
+      "depends_on": [],
+      "feature_flag": null,
+      "gate": null
+    },
+    {
+      "id": "{{SPOKE_2}}",
+      "repo": "{{REPO_2}}",
+      "wave": 2,
+      "depends_on": ["{{SPOKE_1}}"],
+      "feature_flag": "{{FLAG_2}}",
+      "gate": {
+        "required_state": "converged",
+        "evidence": "{{EVIDENCIA_2}}"
+      }
+    }
+  ]
+}

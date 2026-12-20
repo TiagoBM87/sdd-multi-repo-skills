@@ -1,0 +1,5 @@
+interface:
+  display_name: "SDD Hub"
+  short_description: "Opera o Hub SDD: Macro-Spec, Spec-Deltas, gates e distribuicao via PR"
+policy:
+  allow_implicit_invocation: false
