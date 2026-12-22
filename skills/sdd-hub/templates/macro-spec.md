@@ -14,7 +14,14 @@
 
 {{CONTEXTO}}
 
-### 1.2 Escopo e Não-Escopo
+### 1.2 PRD (opcional)
+
+- **Arquivo:** `{{PRD_PATH}}`
+- **Resumo:** {{PRD_RESUMO}}
+
+> O PRD é insumo de produto. Esta Macro-Spec é a fonte da verdade para delegação, contratos, waves e gates; em caso de divergência, prevalece esta spec (e o PRD deve ser atualizado no Hub).
+
+### 1.3 Escopo e Não-Escopo
 
 - **Inclui:** {{SCOPE_IN}}
 - **Não inclui:** {{SCOPE_OUT}}
@@ -73,8 +80,22 @@
 - [ ] Requisitos testáveis e com ID estável
 - [ ] Waves, gates e flags definidos
 - [ ] Critérios de aceite verificáveis
+- [ ] Se houver PRD, os requisitos relevantes foram mapeados nesta Macro-Spec
 
 **Aprovação:** RASCUNHO → EM_REVISAO → APROVADA (somente APROVADA habilita `delegate`).
+
+---
+
+## 7. Diagramas (opcional)
+
+> Contexto visual de apoio. Os diagramas **não** substituem contratos, requisitos, waves nem dependências descritos em texto nesta spec.
+
+- **Macro da tribo:** `{{DIAGRAMA_MACRO}}` (fonte: `service-map.json`; visão global dos componentes da tribo)
+- **Desta feature:** {{DIAGRAMAS_FEATURE}}
+- **Legenda:** {{DIAGRAMA_LEGENDA}}
+- **Formatos aceitos:** `.drawio` (XML), `.drawio.svg`, `.svg`, `.png`, `.pdf`
+
+{{DIAGRAMA_NOTAS}}
 
 ## Assumptions
 

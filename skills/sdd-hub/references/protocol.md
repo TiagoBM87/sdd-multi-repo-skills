@@ -15,6 +15,37 @@ Vários hubs podem coexistir, cada um com seu próprio `.specify/` e `specs/`. N
 - Requisito: `RF-<SIGLA>-NN`, onde a SIGLA é definida pelo time no vocabulário do Hub.
 - Flag: padrão de nome definido pelo time no Hub (ex.: `ff-<acao>-<recurso>`); consistente em Matriz, handoff e grafo.
 
+## PRD opcional
+
+O PRD (Product Requirements Document) é **insumo de produto**, não fonte autoritativa da execução. A Macro-Spec aprovada é a fonte da verdade para delegação, contratos, waves, gates e requisitos rastreáveis.
+
+- Quando o usuário fornecer um PRD (por exemplo via `@sdd-hub specify ... --prd <arquivo>`), copie-o para `specs/<feature>/prd.*` no Hub e referencie-o na Macro-Spec (§1.2) e em cada Spec-Delta (§1).
+- Extraia do PRD problema, objetivo, escopo/não-escopo, personas, requisitos e critérios de aceite; reflicta o que for relevante na Macro-Spec com IDs `RF-<SIGLA>-NN`. Não copie o PRD inteiro como requisito se ele contiver detalhes de implementação.
+- Se o PRD divergir da Macro-Spec, **prevalece a Macro-Spec** e a divergência é reportada ao Hub para correção no PRD. Nunca corrija a spec no Spoke.
+- `prepare-distribution.py` inclui `prd.*` no pacote quando existir; `source.json` registra o nome em `prd` e `plan.json` inclui `specs/<feature>/prd.*` nos arquivos/comandos de cópia.
+- `intake` (Spoke) copia o PRD para `specs/<feature>/prd.*` como contexto somente leitura. Não é obrigatório e não gera gate próprio.
+
+## Diagramas opcionais (draw.io)
+
+Diagramas são **contexto de apoio**, nunca fonte autoritativa. Contratos, requisitos, waves e `depends_on` continuam válidos apenas no texto da Macro-Spec, do handoff e do `dependency-graph.json`.
+
+Há dois níveis:
+
+| Nível | Local no Hub | Referência | Finalidade |
+| :--- | :--- | :--- | :--- |
+| **Macro da tribo** | `.specify/memory/diagrams/` | `service-map.json` → `diagram` (e visão legível em `service-map.md`) | Mapear **todos** os componentes envolvidos na tribo, independente de uma feature específica. |
+| **Por feature** | `specs/<feature>/diagrams/` | Seção `Diagramas (opcional)` da Macro-Spec e do handoff | Mostrar a visão daquela demanda (componentes tocados, fluxo, fronteiras). |
+
+Formatos aceitos: `.drawio` (XML nativo), `.drawio.svg`, `.svg`, `.png`, `.pdf`. O `.drawio` é o original editável; os demais são exportações para leitura rápida.
+
+Regras de uso:
+
+1. `setup` cria `.specify/memory/diagrams/` e preenche `diagram` no `service-map.json` quando o usuário fornecer o arquivo macro; se não houver, o campo fica ausente e nada é obrigatório.
+2. `specify` lê o diagrama macro como contexto e preenche a Seção 7 da Macro-Spec; se o usuário fornecer diagramas da feature, copie-os para `specs/<feature>/diagrams/`.
+3. `delegate` replica as referências de diagramas para cada Spec-Delta. O `prepare-distribution.py` copia os arquivos para `diagrams/macro/` e `diagrams/feature/` no pacote.
+4. `intake` (Spoke) copia `diagrams/macro/` para `.specify/memory/diagrams/` e `diagrams/feature/` para `specs/<feature>/diagrams/`, preenchendo a seção `Diagramas (opcional)` da spec local.
+5. Ao ler um diagrama, extraia rótulos, conexões e agrupamentos. Se o diagrama contradisser o texto da spec, **prevalece o texto** e a divergência é reportada ao Hub — nunca corrija a spec localmente.
+
 ## Máquina de estados da Macro-Spec
 
 ```

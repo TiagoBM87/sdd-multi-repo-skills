@@ -23,6 +23,21 @@ Nunca reescreva o conteúdo da spec-delegada. Se algo estiver incompleto, report
 
 Junto com a spec, o pacote do Hub traz `dependency-graph.json` (para `specs/<feature>/`) e, quando autorizado, `gate.json` (para `.specify/sdd/`). Copie os dois: sem eles, `run` bloqueia com `token de gate ausente`. O estado local vai em `.specify/sdd/state.json`, gravado por `check-gate.py --record`.
 
+## PRD opcional
+
+Se o pacote trouxer `prd.*`, copie-o para `specs/<feature>/prd.*` no Spoke. O PRD é insumo de produto e contexto somente leitura: a `spec.md` delegada continua sendo a fonte da verdade para requisitos, contratos, waves e gates. Se o PRD divergir da spec, siga a spec e reporte a divergência ao Hub.
+
+## Diagramas opcionais
+
+O pacote pode trazer diagramas em dois níveis. Copie o que existir:
+
+| Pacote do Hub | Destino no Spoke | Conteúdo |
+| :--- | :--- | :--- |
+| `diagrams/macro/` | `.specify/memory/diagrams/` | Diagrama macro da tribo (todos os componentes envolvidos). |
+| `diagrams/feature/` | `specs/<feature>/diagrams/` | Diagramas específicos da feature. |
+
+Formatos aceitos: `.drawio` (XML nativo), `.drawio.svg`, `.svg`, `.png`, `.pdf`. Preencha a seção `Diagramas (opcional)` da `specs/<feature>/spec.md` com os caminhos presentes (ou `N/A`). Diagramas são contexto de apoio: contratos, requisitos e dependências continuam válidos apenas no texto da spec; divergência é reportada ao Hub, nunca corrigida localmente.
+
 ## Com spec-kit instalado
 
 1. Confira se `.specify/memory/constitution.md` existe. Se não, crie a partir de `templates/constitution.md` e marque como stub.

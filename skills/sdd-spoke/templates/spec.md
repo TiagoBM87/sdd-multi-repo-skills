@@ -14,6 +14,14 @@
 
 ---
 
+## Diagramas (opcional)
+
+{{DIAGRAMAS}}
+
+> Os diagramas são contexto de apoio. Contratos, requisitos e dependências continuam válidos apenas no texto da Spec-Delta.
+
+---
+
 ## Notas de recebimento
 
 - **spec-kit:** {{STATUS_SPECKIT}}

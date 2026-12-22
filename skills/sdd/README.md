@@ -41,6 +41,19 @@ Fica no Hub, em dois arquivos sincronizados:
 
 As regras são escritas com o vocabulário do domínio de cada Hub; os templates trazem apenas `{{PLACEHOLDERS}}` e nenhum domínio pré-definido. Durante `@sdd-hub specify`, as regras que casam com a demanda produzem os `spoke_ids` impactados, registrados como `trigger_id` na Matriz de Impacto da Macro-Spec. `@sdd-hub delegate` usa somente essa Matriz aprovada — não reinterpretam o mapa.
 
+## Diagramas opcionais (draw.io)
+
+Além do mapa textual, o Hub pode guardar dois níveis de diagrama:
+
+- **Macro da tribo:** `.specify/memory/diagrams/`, referenciado por `service-map.json` → `diagram`. Mapeia **todos** os componentes envolvidos na tribo.
+- **Por feature:** `specs/<feature>/diagrams/`, referenciado na Macro-Spec e no handoff.
+
+Formatos aceitos: `.drawio` (XML), `.drawio.svg`, `.svg`, `.png`, `.pdf`. Diagramas são contexto de apoio — contratos, requisitos e dependências continuam válidos apenas no texto da spec. Veja a [§19 do guia](./INSTALACAO-E-USO.md#19-diagramas-opcionais-drawio).
+
+## PRD opcional
+
+O Hub também pode receber um PRD em `specs/<feature>/prd.*` (via `@sdd-hub specify <demanda> --prd <arquivo>`). Ele é insumo de produto e viaja no pacote de distribuição como contexto somente leitura; a Macro-Spec aprovada continua sendo a fonte da verdade para requisitos, contratos, waves e gates. Veja a [§20 do guia](./INSTALACAO-E-USO.md#20-prd-opcional).
+
 ## Estado — tudo dentro do repositório
 
 ```
@@ -48,7 +61,8 @@ As regras são escritas com o vocabulário do domínio de cada Hub; os templates
 ├── memory/
 │   ├── constitution.md
 │   ├── service-map.md       ← visão legível
-│   └── service-map.json     ← gatilhos e domínio→repo (fonte da verdade)
+│   ├── service-map.json     ← gatilhos e domínio→repo (fonte da verdade)
+│   └── diagrams/            ← diagrama macro da tribo (opcional)
 ├── sdd/
 │   ├── config.json          ← role: hub, hub_id, spokes
 │   ├── current.json         ← feature ativa
@@ -61,6 +75,7 @@ As regras são escritas com o vocabulário do domínio de cada Hub; os templates
 ├── dependency-graph.md      ← visão legível
 ├── gates/<spoke>.json       ← token autorizado pelo Hub
 ├── handoffs/<spoke>.md
+├── diagrams/                ← diagramas opcionais da feature
 ├── distribution/<spoke>/    ← pacote pré-PR
 └── checklists/requirements.md
 

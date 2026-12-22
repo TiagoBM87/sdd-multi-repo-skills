@@ -21,6 +21,17 @@ Cada regra possui um `id`, termos de casamento (`match`) e a lista de `spoke_ids
 | `{{TRIGGER_ID_1}}` | {{TERMOS_1}} | {{SPOKES_1}} | {{JUSTIFICATIVA_1}} |
 | `{{TRIGGER_ID_2}}` | {{TERMOS_2}} | {{SPOKES_2}} | {{JUSTIFICATIVA_2}} |
 
+## Diagrama macro da tribo (opcional)
+
+> Visão geral de todos os componentes envolvidos na tribo. É contexto de apoio: `service-map.json` continua sendo a fonte da verdade para gatilhos e mapeamento domínio → repositório.
+
+- **Arquivo:** `.specify/memory/diagrams/tribo.drawio`
+- **Título:** {{DIAGRAMA_TITULO}}
+- **Legenda:** {{DIAGRAMA_LEGENDA}}
+- **Formatos aceitos:** `.drawio` (XML), `.drawio.svg`, `.svg`, `.png`, `.pdf`
+
+{{DIAGRAMA_NOTAS}}
+
 ## Pendências do mapa
 
 - {{LACUNAS_CONHECIDAS}}

@@ -59,7 +59,7 @@ skills/
     └── agents/openai.yaml
 ```
 
-A documentação canônica está em `skills/sdd/INSTALACAO-E-USO.md` (§18 cobre a distribuição multiagente). Toda alteração nas skills deve atualizar esse guia no mesmo ajuste.
+A documentação canônica está em `skills/sdd/INSTALACAO-E-USO.md` (§18 cobre a distribuição multiagente; §19 cobre diagramas draw.io opcionais; §20 cobre PRD opcional). Toda alteração nas skills deve atualizar esse guia no mesmo ajuste.
 
 ## Atualizar o pacote
 

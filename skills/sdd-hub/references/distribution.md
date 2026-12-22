@@ -23,10 +23,13 @@ Saída: `specs/<feature>/distribution/<spoke-id>/`
 | Arquivo | Finalidade |
 | --- | --- |
 | `spec.md` | Cópia integral do handoff. |
-| `source.json` | Proveniência: `hub_repo`, `feature`, `spoke_id`, `wave`, `feature_flag`, `generated_at`. |
+| `source.json` | Proveniência: `hub_repo`, `feature`, `spoke_id`, `wave`, `feature_flag`, `generated_at`, `prd` (quando houver) e `diagrams`. |
 | `dependency-graph.json` | Cópia do grafo com `depends_on`/gates; o Spoke valida o token contra ele. |
 | `gate.json` | Token emitido por `@sdd-hub gate ... --authorize`. Ausente = dependências ainda não fechadas; o `run` bloqueia. |
 | `pending-speckit.md` | Presente quando o spoke ainda não tem spec-kit; registrado como pendência. |
+| `prd.*` | Opcional: PRD da feature, copiado de `specs/<feature>/prd.*` (somente contexto). |
+| `diagrams/macro/` | Opcional: diagrama macro da tribo, copiado de `.specify/memory/diagrams/`. |
+| `diagrams/feature/` | Opcional: diagramas da feature, copiados de `specs/<feature>/diagrams/`. |
 | `PR-BODY.md` | Corpo pronto do PR, com checklist e `Refs: <hub_repo>#<feature>`. |
 | `plan.json` | Branch, base, lista de arquivos e comandos sugeridos. |
 
@@ -57,7 +60,19 @@ if (Test-Path "$payload/gate.json") {
 if (Test-Path "$payload/pending-speckit.md") {
   Copy-Item "$payload/pending-speckit.md" "$spoke/.specify/sdd/pending-speckit.md" -Force
 }
+Get-ChildItem -Path "$payload/prd.*" -ErrorAction SilentlyContinue | ForEach-Object {
+  Copy-Item $_.FullName "$spoke/specs/<feature>/$($_.Name)" -Force
+}
+if (Test-Path "$payload/diagrams/macro") {
+  Copy-Item "$payload/diagrams/macro" "$spoke/.specify/memory/diagrams" -Recurse -Force
+}
+if (Test-Path "$payload/diagrams/feature") {
+  Copy-Item "$payload/diagrams/feature" "$spoke/specs/<feature>/diagrams" -Recurse -Force
+}
 git -C $spoke add specs/<feature> .specify/sdd
+if (Test-Path "$spoke/.specify/memory/diagrams") {
+  git -C $spoke add .specify/memory/diagrams
+}
 git -C $spoke commit -m "docs(sdd): recebe spec-delegada <feature> de <hub_repo>"
 git -C $spoke push -u origin $branch
 ```
@@ -109,6 +124,8 @@ Use `check-gate.py --record-state <estado> [--evidence <url>]` para gravar o sta
 - [ ] Handoff contém apenas o escopo daquele spoke
 - [ ] Contratos compartilhados (§2) estão integrais em todas as Spec-Deltas
 - [ ] Wave e feature flag conferem com o `dependency-graph.md`
+- [ ] Se existir PRD, foi copiado para `prd.*` no pacote
+- [ ] Se existirem diagramas, foram copiados para `diagrams/macro/` e/ou `diagrams/feature/` no pacote
 - [ ] Usuário confirmou o envio
 - [ ] Working tree do spoke está limpa
 - [ ] Branch remota `sdd/<feature>/<spoke-id>` não existe ainda (ou usuário autorizou reenvio)

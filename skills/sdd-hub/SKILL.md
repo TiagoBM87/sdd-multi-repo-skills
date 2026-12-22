@@ -33,6 +33,8 @@ Se o repositório atual não estiver configurado como Hub, pergunte ao usuário:
 - `distribute` exige confirmação explícita antes de qualquer push/PR.
 - Dependência nunca é deduzida só do número da wave: `depends_on` é declarado na Macro-Spec aprovada e validado em `dependency-graph.json`.
 - Nenhuma etapa de desenvolvimento nem ativação de flag é liberada sem `scripts/check-gate.py` retornar `allowed: true`.
+- Diagramas são opcionais e têm dois níveis: **macro da tribo** (`.specify/memory/diagrams/`, referenciado por `service-map.json`) e **por feature** (`specs/<feature>/diagrams/`, referenciado na Macro-Spec e no handoff). Formatos aceitos: `.drawio` (XML), `.drawio.svg`, `.svg`, `.png`, `.pdf`. O texto da spec continua sendo a fonte da verdade; em caso de conflito, prevalece o texto.
+- PRD é opcional: se o usuário fornecer um arquivo de produto (por exemplo `prd.md`), copie-o para `specs/<feature>/prd.*`, referencie-o na Macro-Spec (§1.2) e no handoff (§1) e inclua-o no pacote de distribuição. PRD é insumo; a Macro-Spec aprovada continua sendo a fonte da verdade para delegação, contratos, waves e gates.
 - Nunca modifique código de aplicação: apenas `.specify/` e `specs/` deste repositório.
 
 ---
@@ -40,8 +42,8 @@ Se o repositório atual não estiver configurado como Hub, pergunte ao usuário:
 ## `setup` — criar/configurar um Hub
 
 1. Verifique se `.specify/sdd/config.json` já existe. Se existir, mostre o conteúdo e pergunte antes de sobrescrever.
-2. Crie `.specify/memory/`, `.specify/templates/`, `.specify/sdd/`, `specs/`.
-3. Copie `templates/service-map.md` para `.specify/memory/service-map.md` **e** `templates/service-map.json` para `.specify/memory/service-map.json`. Preencha ambos com o mesmo conteúdo, usando o vocabulário real do domínio do usuário: os `{{PLACEHOLDERS}}` e quaisquer exemplos dos templates são apenas a forma do esquema, não conhecimento de domínio. O `.json` é a **fonte da verdade** para gatilhos e para o mapa domínio→repositório; o `.md` é a visão legível.
+2. Crie `.specify/memory/`, `.specify/memory/diagrams/`, `.specify/templates/`, `.specify/sdd/`, `specs/`.
+3. Copie `templates/service-map.md` para `.specify/memory/service-map.md` **e** `templates/service-map.json` para `.specify/memory/service-map.json`. Preencha ambos com o mesmo conteúdo, usando o vocabulário real do domínio do usuário: os `{{PLACEHOLDERS}}` e quaisquer exemplos dos templates são apenas a forma do esquema, não conhecimento de domínio. O `.json` é a **fonte da verdade** para gatilhos e para o mapa domínio→repositório; o `.md` é a visão legível. Se o usuário tiver um diagrama macro da tribo, copie-o para `.specify/memory/diagrams/`, preencha `diagram.path`/`title`/`notes` no `.json` e a seção "Diagrama macro da tribo" no `.md`. Se não houver, remova o campo `diagram` do `.json` e a seção do `.md` — é opcional.
 4. Valide o JSON: todo `spoke_ids` em `trigger_rules` existe em `capabilities`; toda capability tem ao menos um trigger; cada `repo` usa `owner/nome`. Se o usuário não souber listar tudo, deixe esqueleto com `TODO` explícito.
 5. Copie `templates/constitution.md` para `.specify/memory/constitution.md` e ajuste com as regras locais.
 6. Escreva `.specify/sdd/config.json`, gerando `spokes` a partir de `capabilities` do JSON (`local_path` fica vazio até o usuário informar):
@@ -64,18 +66,19 @@ Se o repositório atual não estiver configurado como Hub, pergunte ao usuário:
 
 ---
 
-## `specify <descrição>` — criar/atualizar Macro-Spec
+## `specify <descrição> [--prd <arquivo>]` — criar/atualizar Macro-Spec
 
-1. Carregue `.specify/sdd/config.json`, `.specify/memory/constitution.md`, `.specify/memory/service-map.json` (fonte da verdade) e `.specify/memory/service-map.md` (visão legível). Se o `.json` não existir, pare e peça `@sdd-hub setup`.
-2. Aplique o algoritmo de `references/protocol.md`: casar `trigger_rules[].match` com os fatos da demanda, resolver `spoke_ids` em `capabilities[]` e registrar incluso as capacidades avaliadas sem impacto. **Não** use vocabulário de domínio de exemplos ou de outra spec.
+1. Carregue `.specify/sdd/config.json`, `.specify/memory/constitution.md`, `.specify/memory/service-map.json` (fonte da verdade) e `.specify/memory/service-map.md` (visão legível). Se `service-map.json.diagram` existir, leia também o arquivo indicado em `.specify/memory/diagrams/` como contexto global. Se o usuário informar `--prd <arquivo>`, leia-o como insumo de produto e copie-o para `specs/<feature>/prd.<ext>` (use `prd.md` quando o original já for Markdown). Se o `.json` não existir, pare e peça `@sdd-hub setup`.
+2. Aplique o algoritmo de `references/protocol.md`: casar `trigger_rules[].match` com os fatos da demanda, resolver `spoke_ids` em `capabilities[]` e registrar incluso as capacidades avaliadas sem impacto. Inclua os requisitos do PRD entre os fatos da demanda quando houver PRD. **Não** use vocabulário de domínio de exemplos ou de outra spec.
 3. Calcule `NNN` varrendo `specs/`; gere um nome curto de 2–4 palavras em kebab-case.
 4. Crie `specs/<feature>/`, copie `templates/macro-spec.md` para `spec.md` e preencha **todas** as seções:
-   - **1. Contexto**: problema, objetivo, escopo e não-escopo.
+   - **1. Contexto**: problema, objetivo, PRD (quando houver), escopo e não-escopo.
    - **2. Contratos**: identificadores e campos compartilhados do domínio, com `contracts/<feature>/schema.yaml` quando houver contrato formal (ou `N/A` justificado).
    - **3. Matriz de impacto**: uma linha por capacidade impactada, com `trigger_id`, resumo, flag/wave e justificativa. Ausência de integração direta **não** remove impacto de negócio.
    - **4. Requisitos por domínio**: apenas capacidades impactadas, com IDs `RF-<SIGLA>-NN` usando a sigla definida pelo time.
    - **5. Waves**: quantas o domínio exigir; a primeira retrocompatível, as seguintes bloqueadas até o gate da anterior. Nomeie flags com o padrão adotado pelo Hub.
-   - **6. Qualidade**: status `RASCUNHO`, autor, data, checklist preenchida (incluindo as capacidades avaliadas sem impacto).
+   - **6. Qualidade**: status `RASCUNHO`, autor, data, checklist preenchida (incluindo as capacidades avaliadas sem impacto e o mapeamento dos requisitos do PRD, quando houver).
+   - **7. Diagramas (opcional)**: referencie `service-map.json.diagram` (macro da tribo) e, se houver, copie os diagramas da feature para `specs/<feature>/diagrams/` e liste os caminhos. Se não houver nenhum diagrama, escreva `N/A`.
 5. Crie `specs/<feature>/checklists/requirements.md` com os critérios de `references/protocol.md`.
 6. Valide a spec. No máximo **3** perguntas de clarificação, priorizando escopo > segurança > UX > detalhes técnicos. Aguarde a resposta e reavalie.
 7. Grave `.specify/sdd/current.json` com `{"feature": "<feature>"}` para que os próximos comandos encontrem a feature.
@@ -88,7 +91,7 @@ Se o repositório atual não estiver configurado como Hub, pergunte ao usuário:
 1. Localize `specs/<feature>/spec.md`; se omitido, use `.specify/sdd/current.json`.
 2. Valide `Status == APROVADA`. Caso contrário, explique o bloqueio e pare.
 3. Valide consistência: (a) Matriz de Impacto (§3) ↔ Requisitos por Domínio (§4); (b) todo `trigger_id` aparece em `service-map.json`; (c) todo `spoke-id` impactado existe em `config.spokes` com `repo` e `local_path`; (d) wave/flag batem com o grafo. Divergências devem ser corrigidas na Macro-Spec antes de continuar — nunca invente repositórios.
-4. Para cada repositório impactado, copie `templates/spec-delta.md` para `specs/<feature>/handoffs/<spoke-id>.md`, preenchendo metadados (incluindo `trigger_ids`), contexto, contratos (§2 integral) e **apenas** a subseção de requisitos daquela capacidade.
+4. Para cada repositório impactado, copie `templates/spec-delta.md` para `specs/<feature>/handoffs/<spoke-id>.md`, preenchendo metadados (incluindo `trigger_ids`), contexto, referência ao PRD (se houver, em `§1`), contratos (§2 integral), **apenas** a subseção de requisitos daquela capacidade e a Seção 7 (Diagramas), preservando as referências ao diagrama macro e aos diagramas da feature.
 5. Gere o grafo de dependências em **dois arquivos**: `templates/dependency-graph.json` → `specs/<feature>/dependency-graph.json` (**fonte da verdade**) e `templates/dependency-graph.md` → `specs/<feature>/dependency-graph.md` (visão legível). Preencha `depends_on`, `gate.required_state` e `gate.evidence` a partir da Seção 5 da Macro-Spec aprovada — **não** deduza dependência apenas do número da wave: se o domínio tiver dependência dentro da mesma wave ou entre waves não consecutivas, reflita isso explicitamente. Confirme com o usuário quando a spec não deixar claro.
 6. Valide o grafo antes de gravar o manifest:
 
@@ -144,7 +147,7 @@ uv run "<skills-root>/sdd-hub/scripts/prepare-distribution.py" `
   --skill-root "<skills-root>/sdd-hub"
 ```
 
-   O script grava `specs/<feature>/distribution/<spoke-id>/` com `spec.md`, `source.json`, `dependency-graph.json`, o token `gate.json` (quando autorizado), `PR-BODY.md` e `plan.json`, e marca o manifest como `prepared`. Ele **não** faz network nem push.
+   O script grava `specs/<feature>/distribution/<spoke-id>/` com `spec.md`, `source.json`, `dependency-graph.json`, o token `gate.json` (quando autorizado), `PR-BODY.md` e `plan.json`, e marca o manifest como `prepared`. Quando existirem, ele também copia `prd.*` (o arquivo de PRD da feature) e os diagramas para `diagrams/macro/` (tribo) e `diagrams/feature/` (feature) dentro do pacote. Ele **não** faz network nem push.
 4. Mostre ao usuário o plano: branch `sdd/<feature>/<spoke-id>`, arquivos de destino, repo alvo e corpo do PR. **Peça confirmação antes de continuar.**
 5. Após confirmação, siga o procedimento de `references/distribution.md`:
    - com `local_path` válido: branch local → commit → push → PR (`gh` se disponível, senão URL de compare);

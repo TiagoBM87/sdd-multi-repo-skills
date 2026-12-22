@@ -32,6 +32,31 @@ def render(text: str, values: dict[str, str]) -> str:
     return text
 
 
+def copy_diagrams(src: Path, dst: Path) -> list[Path]:
+    """Copia um diretório de diagramas, preservando subpastas. Retorna os caminhos relativos."""
+    if not src.is_dir():
+        return []
+    dst.mkdir(parents=True, exist_ok=True)
+    copied: list[Path] = []
+    for path in sorted(src.rglob("*")):
+        if not path.is_file():
+            continue
+        rel = path.relative_to(src)
+        target = dst / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(path, target)
+        copied.append(rel)
+    return copied
+
+
+def find_prd(feature_dir: Path) -> Path | None:
+    """Localiza um PRD opcional em specs/<feature>/prd.*."""
+    if not feature_dir.is_dir():
+        return None
+    candidates = sorted(p for p in feature_dir.glob("prd.*") if p.is_file())
+    return candidates[0] if candidates else None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Prepara pacote de distribuição SDD para um spoke")
     parser.add_argument("--hub-root", required=True, help="Caminho absoluto do repositório Hub")
@@ -94,6 +119,20 @@ def main() -> int:
     payload.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(handoff, payload / "spec.md")
 
+    macro_diagrams = copy_diagrams(
+        hub_root / ".specify" / "memory" / "diagrams",
+        payload / "diagrams" / "macro",
+    )
+    feature_diagrams = copy_diagrams(
+        feature_dir / "diagrams",
+        payload / "diagrams" / "feature",
+    )
+
+    prd_src = find_prd(feature_dir)
+    prd_name = prd_src.name if prd_src else None
+    if prd_src:
+        shutil.copyfile(prd_src, payload / prd_src.name)
+
     write_json(
         payload / "source.json",
         {
@@ -103,6 +142,11 @@ def main() -> int:
             "wave": wave,
             "feature_flag": flag,
             "generated_at": now.isoformat(timespec="seconds"),
+            "prd": prd_name,
+            "diagrams": {
+                "macro": [r.as_posix() for r in macro_diagrams],
+                "feature": [r.as_posix() for r in feature_diagrams],
+            },
         },
     )
 
@@ -150,6 +194,28 @@ def main() -> int:
         copy_commands.append(
             f'Copy-Item "{payload / "gate.json"}" "{local_path or "<spoke>"}/.specify/sdd/gate.json" -Force'
         )
+    if prd_name:
+        copy_commands.append(
+            f'Copy-Item "{payload / prd_name}" "{local_path or "<spoke>"}/specs/{args.feature}/{prd_name}" -Force'
+        )
+    if macro_diagrams:
+        target_dir = f'{local_path or "<spoke>"}/.specify/memory/diagrams'
+        copy_commands.append(f'New-Item -ItemType Directory -Force "{target_dir}"')
+        for rel in macro_diagrams:
+            copy_commands.append(
+                f'Copy-Item "{payload / "diagrams" / "macro" / rel}" "{target_dir}/{rel.as_posix()}" -Force'
+            )
+    if feature_diagrams:
+        target_dir = f'{local_path or "<spoke>"}/specs/{args.feature}/diagrams'
+        copy_commands.append(f'New-Item -ItemType Directory -Force "{target_dir}"')
+        for rel in feature_diagrams:
+            copy_commands.append(
+                f'Copy-Item "{payload / "diagrams" / "feature" / rel}" "{target_dir}/{rel.as_posix()}" -Force'
+            )
+
+    git_add_targets = [f"specs/{args.feature}", ".specify/sdd"]
+    if macro_diagrams:
+        git_add_targets.append(".specify/memory/diagrams")
 
     git_commands = [
         f'git -C "{local_path}" switch -C "{branch}"' if local_path else "# local_path ausente: use gh repo clone ou API do GitHub",
@@ -158,7 +224,7 @@ def main() -> int:
         f'New-Item -ItemType Directory -Force "{local_path or "<spoke>"}/.specify/sdd"',
         f'Copy-Item "{payload / "source.json"}" "{local_path or "<spoke>"}/.specify/sdd/source.json" -Force',
         *copy_commands,
-        f'git -C "{local_path or "<spoke>"}" add "specs/{args.feature}" .specify/sdd',
+        f'git -C "{local_path or "<spoke>"}" add {" ".join(git_add_targets)}',
         f'git -C "{local_path or "<spoke>"}" commit -m "docs(sdd): spec-delegada {args.feature} de {config.get("hub_repo", "")}"',
         f'git -C "{local_path or "<spoke>"}" push -u origin "{branch}"',
         f'gh pr create --repo "{repo}" --base main --head "{branch}" --title "SDD {args.feature}: Spec-Delta para {args.spoke}" --body-file "{payload / "PR-BODY.md"}"',
@@ -173,9 +239,12 @@ def main() -> int:
             "branch": branch,
             "base": "main",
             "files": ["specs/<feature>/spec.md", ".specify/sdd/source.json"]
+            + ([f"specs/{args.feature}/{prd_name}"] if prd_name else [])
             + (["specs/<feature>/dependency-graph.json"] if has_graph else [])
             + ([".specify/sdd/gate.json"] if has_gate else [])
-            + ([".specify/sdd/pending-speckit.md"] if args.speckit_pending else []),
+            + ([".specify/sdd/pending-speckit.md"] if args.speckit_pending else [])
+            + [f".specify/memory/diagrams/{r.as_posix()}" for r in macro_diagrams]
+            + [f"specs/{args.feature}/diagrams/{r.as_posix()}" for r in feature_diagrams],
             "commands": git_commands,
             "compare_url_without_gh": (
                 f"https://github.com/{repo}/compare/main...{branch}?expand=1" if "/" in repo else None

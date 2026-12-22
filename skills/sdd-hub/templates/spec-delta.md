@@ -16,6 +16,8 @@
 
 {{CONTEXTO_NEGOCIO}}
 
+**PRD (opcional):** {{PRD_REF}}
+
 ## 2. Contratos e Identificadores Compartilhados
 
 {{CONTRATOS}}
@@ -40,3 +42,15 @@
 ## 6. Fora de Escopo
 
 {{FORA_DE_ESCOPO}}
+
+---
+
+## 7. Diagramas (opcional)
+
+> Copiado da Macro-Spec. Se o pacote de distribuição trouxer arquivos, eles estarão em `diagrams/macro/` (tribo) e `diagrams/feature/` (feature) dentro do pacote.
+
+- **Macro da tribo:** `{{DIAGRAMA_MACRO}}`
+- **Desta feature:** {{DIAGRAMAS_FEATURE}}
+- **Legenda:** {{DIAGRAMA_LEGENDA}}
+
+Os diagramas são contexto de apoio; contratos, requisitos e dependências continuam válidos apenas no texto desta Spec-Delta.

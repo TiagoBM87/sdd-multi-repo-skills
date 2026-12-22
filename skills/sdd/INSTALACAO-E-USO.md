@@ -22,6 +22,8 @@ Guia completo para instalar, configurar e operar as skills globais do OpenCode q
 16. [Exemplo ponta a ponta](#16-exemplo-ponta-a-ponta)
 17. [Manutenção deste guia](#17-manutenção-deste-guia)
 18. [Distribuição para outros dispositivos](#18-distribuição-para-outros-dispositivos)
+19. [Diagramas opcionais (draw.io)](#19-diagramas-opcionais-drawio)
+20. [PRD opcional](#20-prd-opcional)
 
 ---
 
@@ -147,6 +149,7 @@ O comando cria:
 ```
 .specify/memory/service-map.json   ← gatilhos + domínio→repo (fonte da verdade)
 .specify/memory/service-map.md     ← visão legível
+.specify/memory/diagrams/          ← diagrama macro da tribo (opcional)
 .specify/memory/constitution.md
 .specify/sdd/config.json
 specs/
@@ -204,6 +207,18 @@ Os nomes fictícios abaixo mostram apenas a **forma**; use o vocabulário real d
 
 Validações feitas no `setup`: todo `spoke_ids` existe em `capabilities`, toda capability tem ao menos um trigger e todo `repo` usa `owner/nome`. Mantenha o `.md` sincronizado com o `.json`.
 
+O campo opcional `diagram` em `service-map.json` aponta para o diagrama macro da tribo:
+
+```json
+"diagram": {
+  "path": ".specify/memory/diagrams/tribo.drawio",
+  "title": "Diagrama macro da tribo",
+  "notes": "Visão global opcional; service-map.json continua a fonte da verdade."
+}
+```
+
+Se o usuário não tiver um diagrama macro, remova o campo `diagram` do `.json` e a seção "Diagrama macro da tribo" do `.md`. Veja a [§19](#19-diagramas-opcionais-drawio).
+
 Para criar outro Hub, abra outro repositório e rode `@sdd-hub setup` lá. Não há registro central nem conflito entre hubs.
 
 ---
@@ -225,7 +240,8 @@ O que acontece:
    - **Matriz de Impacto** com `trigger_id`, resumo, flag, wave e justificativa;
    - requisitos por domínio (`RF-<SIGLA>-NN`);
    - waves e gates;
-   - checklist de qualidade.
+   - checklist de qualidade;
+   - seção de diagramas opcional (macro da tribo + diagramas da feature).
 5. Cria `checklists/requirements.md`.
 6. Faz no máximo **3** perguntas de clarificação (prioridade: escopo > segurança > UX > detalhes técnicos).
 7. Grava `.specify/sdd/current.json` e **para** para revisão.
@@ -234,6 +250,7 @@ Regras importantes:
 
 - Capacidades que não casaram com nenhum gatilho são avaliadas e registradas como "avaliado sem impacto" no checklist. Ausência de integração direta entre serviços **nunca** elimina impacto de negócio.
 - Se nenhum gatilho casar, ou a demanda citar domínio ausente do mapa, a skill grava `[LACUNA NO MAPA: ...]` e pergunta. Ela **não inventa repositórios**.
+- Diagramas são contexto de apoio: a Seção 7 referencia o macro de `service-map.json.diagram` e os arquivos copiados para `specs/<feature>/diagrams/`. Se não houver nenhum, use `N/A`. O texto da spec prevalece.
 - A Macro-Spec nasce `RASCUNHO`. Um humano promove para `EM_REVISAO` e depois `APROVADA` editando o campo `Status` no `spec.md`.
 
 ```
@@ -257,10 +274,11 @@ specs/<feature>/
 ├── handoffs/<spoke-id>.md        # uma Spec-Delta por repositório impactado
 ├── dependency-graph.json          # fonte da verdade das dependências
 ├── dependency-graph.md            # visão legível
+├── diagrams/                      # diagramas opcionais da feature
 └── distribution/                  # criado no distribute
 ```
 
-Cada handoff contém só os requisitos daquela capacidade, mas repete **integralmente** a seção de contratos compartilhados.
+Cada handoff contém só os requisitos daquela capacidade, mas repete **integralmente** a seção de contratos compartilhados e a Seção 7 (Diagramas), com as referências ao diagrama macro e aos diagramas da feature.
 
 O grafo usa `depends_on` **explícito**, não deduzido da numeração da wave:
 
@@ -309,6 +327,8 @@ Fluxo:
 | `source.json` | Proveniência: `hub_repo`, `feature`, `spoke_id`, `wave`, `feature_flag` |
 | `dependency-graph.json` | Cópia do grafo para validação local |
 | `gate.json` | Token de autorização, quando presente |
+| `diagrams/macro/` | Opcional: diagrama macro da tribo, de `.specify/memory/diagrams/`. |
+| `diagrams/feature/` | Opcional: diagramas da feature, de `specs/<feature>/diagrams/`. |
 | `PR-BODY.md` | Corpo do PR com checklist e `Refs: <hub_repo>#<feature>` |
 | `plan.json` | Branch, base, arquivos e comandos sugeridos |
 | `pending-speckit.md` | Presente quando o spoke ainda não tem spec-kit |
@@ -366,6 +386,8 @@ Em ambos os casos o pacote do Hub é copiado:
 ```
 specs/<feature>/spec.md                  ← Spec-Delta
 specs/<feature>/dependency-graph.json    ← grafo local
+specs/<feature>/diagrams/                ← diagrams/feature/ do pacote (quando enviado)
+.specify/memory/diagrams/                ← diagrams/macro/ do pacote (quando enviado)
 .specify/sdd/source.json                 ← proveniência
 .specify/sdd/gate.json                   ← token (quando autorizado)
 ```
@@ -478,7 +500,8 @@ Saída: JSON com `allowed`, `blockers` e `evidence`. Código de saída: `0` libe
 ├── memory/
 │   ├── constitution.md
 │   ├── service-map.md
-│   └── service-map.json
+│   ├── service-map.json
+│   └── diagrams/            # diagrama macro da tribo (opcional)
 ├── sdd/
 │   ├── config.json       # role: hub, hub_id, spokes
 │   ├── current.json      # feature ativa
@@ -489,6 +512,7 @@ Saída: JSON com `allowed`, `blockers` e `evidence`. Código de saída: `0` libe
 ├── spec.md               # Macro-Spec
 ├── dependency-graph.json
 ├── dependency-graph.md
+├── diagrams/             # diagramas opcionais da feature
 ├── gates/<spoke>.json    # tokens autorizados
 ├── handoffs/<spoke>.md
 ├── distribution/<spoke>/
@@ -496,14 +520,18 @@ Saída: JSON com `allowed`, `blockers` e `evidence`. Código de saída: `0` libe
 
 <repo-spoke>/specs/<feature>/
 ├── spec.md               # Spec-Delta canônica
-└── dependency-graph.json
+├── dependency-graph.json
+└── diagrams/             # diagramas da feature (quando enviados)
 
-<repo-spoke>/.specify/sdd/
-├── config.json
-├── source.json
-├── gate.json
-├── state.json
-└── pending-speckit.md    # quando aplicável
+<repo-spoke>/.specify/
+├── memory/
+│   └── diagrams/         # diagrama macro da tribo (quando enviado)
+└── sdd/
+    ├── config.json
+    ├── source.json
+    ├── gate.json
+    ├── state.json
+    └── pending-speckit.md    # quando aplicável
 ```
 
 Nada disso fica fora dos repositórios — a única parte global é a pasta de skills.
@@ -527,6 +555,7 @@ Nada disso fica fora dos repositórios — a única parte global é a pasta de s
 - Nenhum `git push`, branch remota ou PR sem confirmação explícita.
 - O Hub nunca altera código de domínio nem faz push na branch padrão de um spoke.
 - O Spoke nunca altera a Macro-Spec nem o manifest do Hub; gaps são corrigidos no Hub com regeneração dos handoffs.
+- Diagramas são contexto de apoio: não alteram contratos, requisitos, waves, gates nem o grafo de dependências. Em divergência, prevalece o texto da spec.
 - Uma Macro-Spec só é delegada quando `Status == APROVADA`.
 - Nenhuma etapa ou ativação de flag sem `allowed: true` do `check-gate.py`.
 
@@ -547,6 +576,7 @@ Nada disso fica fora dos repositórios — a única parte global é a pasta de s
 | `gh` não reconhecido | GitHub CLI ausente | Use a URL de compare gerada em `plan.json`; instale `gh` para abertura automática |
 | `BOM`/JSON inválido | Arquivo editado por editor que adiciona BOM | Os scripts leem com `utf-8-sig`; corrija o JSON se ainda falhar |
 | Vários hubs, "qual hub usar?" | Não há índice global | Abra o repositório do Hub desejado no OpenCode — o papel vem do `config.json` local |
+| Diagrama não lido ou divergente da spec | Exportação ilegível, formato fora da lista ou spec desatualizada | Use o `.drawio` original; o texto da spec prevalece. Reporte a divergência ao Hub e regenere o handoff |
 
 ---
 
@@ -560,8 +590,10 @@ Nomes fictícios, apenas para mostrar a sequência:
    → hub_id: tribe-exemplo
    → capacidades: servico-a (owner/servico-a), servico-b (owner/servico-b)
    → gatilho "nova regra compartilhada" impacta servico-a e servico-b
+   → opcional: diagrama macro em .specify/memory/diagrams/ + campo diagram no service-map.json
 
 @sdd-hub specify nova regra compartilhada com validacao e exibicao
+   → opcional: diagrama da feature em specs/001-nova-regra/diagrams/
    → revisar spec.md; promover Status para APROVADA
 
 @sdd-hub delegate 001-nova-regra
@@ -569,7 +601,7 @@ Nomes fictícios, apenas para mostrar a sequência:
    → dependency-graph.json: servico-b depends_on servico-a (gate: converged)
 
 @sdd-hub distribute 001-nova-regra
-   → checa spec_received, prepara pacotes, pede confirmacao, abre PRs
+   → checa spec_received, prepara pacotes (inclui diagrams/ quando existem), pede confirmacao, abre PRs
 
 # No Spoke servico-a
 @sdd-spoke intake 001-nova-regra
@@ -753,3 +785,53 @@ uv run "$env:USERPROFILE\.agents\skills\sdd-hub\scripts\check-gate.py" `
 - Comandos oficiais do spec-kit (`/speckit.*`) continuam sendo instalados **separadamente no Spoke**; esta distribuição não instala o CLI.
 - Não há segredos nem estado de máquina nas skills, então é seguro versioná-las em repositório privado ou público.
 - Mantenha `VERSION`/`CHANGELOG.md` e uma tag por release para saber qual versão cada dispositivo/ferramenta está usando.
+
+---
+
+## 19. Diagramas opcionais (draw.io)
+
+Diagramas são **opcionais** e servem como contexto visual de apoio. Eles nunca substituem contratos, requisitos, waves, flags ou `depends_on` escritos em texto. Em caso de divergência, prevalece o texto da spec e a diferença é reportada ao Hub.
+
+### Os dois níveis
+
+| Nível | Onde fica no Hub | Referência | Quando usar |
+| :--- | :--- | :--- | :--- |
+| **Macro da tribo** | `.specify/memory/diagrams/` | `service-map.json` → `diagram` (visão legível em `service-map.md`) | Mapear **todos** os componentes envolvidos na tribo, independente de uma feature. |
+| **Por feature** | `specs/<feature>/diagrams/` | Seção `Diagramas (opcional)` da Macro-Spec e do handoff | Mostrar os componentes tocados, o fluxo e as fronteiras daquela demanda. |
+
+### Formatos aceitos
+
+| Extensão | Uso |
+| :--- | :--- |
+| `.drawio` | XML nativo — original editável; preferido para leitura estrutural (rótulos, conexões, grupos). |
+| `.drawio.svg` / `.svg` | Exportação vetorial; legível como texto e visualmente. |
+| `.png` / `.jpg` | Exportação raster; útil para conferir o layout visual. |
+| `.pdf` | Exportação para revisão/documentação. |
+
+Ao ler um `.drawio`, extraia rótulos de vértices, arestas e grupos. Para conferir o desenho, abra a exportação em `.png`/`.svg`.
+
+### Como ativar
+
+1. No Hub, rode `@sdd-hub setup` e informe o arquivo macro quando perguntado — ou copie-o depois para `.specify/memory/diagrams/` e preencha `diagram` em `service-map.json` e a seção no `service-map.md`.
+2. Ao rodar `@sdd-hub specify <demanda>`, forneça os diagramas da feature; a skill os copia para `specs/<feature>/diagrams/` e preenche a Seção 7 da Macro-Spec. Se não houver, use `N/A`.
+3. `@sdd-hub delegate <feature>` replica as referências em cada handoff.
+4. `@sdd-hub distribute <feature> [spoke]` inclui `diagrams/macro/` e `diagrams/feature/` no pacote quando existirem.
+5. No Spoke, `@sdd-spoke intake <feature>` copia os diagramas para `.specify/memory/diagrams/` e `specs/<feature>/diagrams/` e preenche a seção local. `@sdd-spoke run` usa o diagrama apenas como contexto.
+
+Se nenhum diagrama existir, nada muda no fluxo: campos/seções ficam ausentes ou `N/A`.
+
+---
+
+## 20. PRD opcional
+
+O PRD (Product Requirements Document) é **opcional** e serve como insumo de produto. Ele ajuda a compor a Macro-Spec, mas **não** substitui a spec aprovada como fonte da verdade para delegação, contratos, waves, gates e requisitos rastreáveis (`RF-<SIGLA>-NN`). Em caso de divergência, prevalece a Macro-Spec e a diferença é reportada ao Hub.
+
+### Como ativar
+
+1. No Hub, rode `@sdd-hub specify <demanda> --prd <arquivo>` (ou forneça o arquivo quando a skill perguntar). A skill lê o PRD e o copia para `specs/<feature>/prd.*` (por exemplo `prd.md`).
+2. A Macro-Spec referencia o PRD na Seção 1.2 e registra no checklist se os requisitos relevantes foram mapeados.Detalhes de implementação presentes no PRD não viram requisitos automáticos.
+3. `@sdd-hub delegate <feature>` replica a referência ao PRD em cada handoff (Seção 1).
+4. `@sdd-hub distribute <feature> [spoke]` inclui `prd.*` no pacote quando existir; `source.json` registra o nome em `prd` e `plan.json` lista o arquivo.
+5. No Spoke, `@sdd-spoke intake <feature>` copia o PRD para `specs/<feature>/prd.*` como contexto somente leitura. `@sdd-spoke run` lê o PRD apenas se a spec o referenciar; a spec continua prevalecendo.
+
+Se não houver PRD, nenhum campo ou arquivo é criado — o fluxo permanece idêntico.

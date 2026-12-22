@@ -1,6 +1,11 @@
 {
   "version": 1,
   "notes": "Substitua todos os placeholders pelo vocabulário do seu domínio. Este arquivo é a fonte da verdade para gatilhos e para o mapa domínio->repositório; service-map.md é apenas a visão legível. Os valores abaixo são apenas a forma do esquema, não conhecimento de domínio.",
+  "diagram": {
+    "path": ".specify/memory/diagrams/tribo.drawio",
+    "title": "Diagrama macro da tribo",
+    "notes": "Opcional. Remova este campo se não houver diagrama. Formatos aceitos: .drawio (XML), .drawio.svg, .svg, .png, .pdf. O diagrama é contexto de apoio; este JSON continua a fonte da verdade."
+  },
   "trigger_rules": [
     {
       "id": "trigger-1",

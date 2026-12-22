@@ -31,6 +31,8 @@ Se o repositório não estiver configurado como Spoke, pergunte qual Hub o origi
 - Se o spec-kit estiver instalado: **delegue** aos comandos locais `/speckit.*`; não reimplemente plan/tasks/implement neste skill.
 - **Nenhuma etapa** (`plan`, `tasks`, `implement`, `converge`) nem ativação de feature flag começa sem `scripts/check-gate.py` retornar `allowed: true`.
 - Estado local fica em `.specify/sdd/state.json`; o token de autorização vem em `.specify/sdd/gate.json` (copiado do pacote do Hub). O Spoke **nunca** escreve no repositório do Hub.
+- Diagramas são opcionais e viajam no pacote: `diagrams/macro/` → `.specify/memory/diagrams/` e `diagrams/feature/` → `specs/<feature>/diagrams/`. Formatos aceitos: `.drawio`, `.drawio.svg`, `.svg`, `.png`, `.pdf`. São contexto de apoio: em caso de divergência, prevalece o texto da spec.
+- PRD é opcional: se o pacote trouxer `prd.*`, copie para `specs/<feature>/prd.*` como contexto somente leitura. A `spec.md` delegada continua sendo a fonte da verdade; divergências são reportadas ao Hub.
 - Todo PR de implementação deve citar `Refs: <hub_repo>#<feature>`.
 
 ---
@@ -44,7 +46,11 @@ Se o repositório não estiver configurado como Spoke, pergunte qual Hub o origi
    - pacote do Hub em `specs/<feature>/distribution/<spoke-id>/spec.md` (copie para `specs/<feature>/spec.md`).
 3. Ao encontrar o pacote do Hub, copie também:
    - `dependency-graph.json` → `specs/<feature>/dependency-graph.json` (grafo local, usado pelo gate);
-   - `gate.json`, se existir → `.specify/sdd/gate.json` (token de autorização). Se não existir, o `run` vai bloquear até `@sdd-hub gate ... --authorize` no Hub + novo PR.
+   - `gate.json`, se existir → `.specify/sdd/gate.json` (token de autorização). Se não existir, o `run` vai bloquear até `@sdd-hub gate ... --authorize` no Hub + novo PR;
+   - `prd.*`, se existir → `specs/<feature>/prd.*` (contexto de produto, somente leitura);
+   - `diagrams/macro/`, se existir → `.specify/memory/diagrams/` (diagrama macro da tribo);
+   - `diagrams/feature/`, se existir → `specs/<feature>/diagrams/` (diagramas da feature).
+   Preencha a seção `Diagramas (opcional)` da spec local com os caminhos copiados; se não houver diagramas, use `N/A`.
 4. **Com spec-kit instalado**:
    - valide seções obrigatórias da spec e a presença da constitution;
    - escreva `.specify/sdd/config.json` (`role: spoke`, `hub_repo`, `feature`, `speckit: "installed"`, `wave`, `feature_flag`);
@@ -73,7 +79,7 @@ uv run "<skills-root>/sdd-hub/scripts/check-gate.py" `
 
 `step` ∈ `plan | tasks | implement | converge`. Se omitido, mostre quais etapas ainda não estão em `state.json` e pergunte qual executar.
 
-1. Leia `.specify/sdd/config.json`, `specs/<feature>/spec.md` e `.specify/sdd/state.json`.
+1. Leia `.specify/sdd/config.json`, `specs/<feature>/spec.md` e `.specify/sdd/state.json`. Se a spec referenciar PRD ou diagramas, leia-os como contexto de apoio — o texto da spec prevalece em caso de divergência.
 2. Se `speckit == "pending"` ou os comandos locais não existirem: pare e reforce a pendência de instalação; ofereça apenas orientação.
 3. **Cheque o gate antes de cada comando:**
 
